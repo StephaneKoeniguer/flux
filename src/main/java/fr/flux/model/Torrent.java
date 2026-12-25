@@ -21,6 +21,7 @@ public class Torrent {
     private final String id;
     private final StringProperty nom = new SimpleStringProperty();
     private final LongProperty taille = new SimpleLongProperty();
+    private final LongProperty aTelecharger = new SimpleLongProperty();
     private final DoubleProperty progression = new SimpleDoubleProperty();
     private final ObjectProperty<Statut> statut = new SimpleObjectProperty<>(Statut.TELECHARGEMENT);
     private final LongProperty vitesse = new SimpleLongProperty();
@@ -36,6 +37,7 @@ public class Torrent {
     public void mettreAJour(EtatTorrent etat) {
         nom.set(etat.nom());
         taille.set(etat.taille());
+        aTelecharger.set(etat.aTelecharger());
         progression.set(etat.progression());
         statut.set(etat.statut());
         vitesse.set(etat.vitesseDescendante());
@@ -54,6 +56,9 @@ public class Torrent {
 
     public long getTaille() { return taille.get(); }
     public LongProperty tailleProperty() { return taille; }
+
+    public long getATelecharger() { return aTelecharger.get(); }
+    public LongProperty aTelechargerProperty() { return aTelecharger; }
 
     public double getProgression() { return progression.get(); }
     public DoubleProperty progressionProperty() { return progression; }

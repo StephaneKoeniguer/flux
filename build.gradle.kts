@@ -41,7 +41,7 @@ val jlibtorrentNatif: String = providers.gradleProperty("jlibtorrentNatif").getO
     when {
         systeme.contains("mac") -> if (arm) "jlibtorrent-macosx-arm64" else "jlibtorrent-macosx-x86_64"
         systeme.contains("win") -> "jlibtorrent-windows"
-        else -> if (arm) "jlibtorrent-linux-arm64" else "jlibtorrent-linux"
+        else -> if (arm) "jlibtorrent-linux-arm64" else "jlibtorrent-linux-x86_64"
     }
 })
 
@@ -72,7 +72,7 @@ tasks.jar {
 
 // Rassemble le jar de Flux et ses bibliothèques dans build/paquet/lib, pour jpackage.
 // JavaFX en est exclu : il sera intégré au Java embarqué par jlink (voir packaging/empaqueter.sh).
-val preparerPaquet by tasks.registering(Sync::class) {
+tasks.register<Sync>("preparerPaquet") {
     group = "distribution"
     description = "Prépare les fichiers à empaqueter dans un installeur."
     from(tasks.jar)

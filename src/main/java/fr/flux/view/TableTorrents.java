@@ -60,6 +60,11 @@ public class TableTorrents extends TableView<Torrent> {
         taille.setCellFactory(colonne -> new CelluleFormatee(v -> v == 0 ? "" : Format.octets(v)));
         taille.getStyleClass().add("nombre");
 
+        TableColumn<Torrent, Number> aTelecharger = new TableColumn<>("À télécharger");
+        aTelecharger.setCellValueFactory(cellule -> cellule.getValue().aTelechargerProperty());
+        aTelecharger.setCellFactory(colonne -> new CelluleFormatee(v -> v == 0 ? "" : Format.octets(v)));
+        aTelecharger.getStyleClass().add("nombre");
+
         TableColumn<Torrent, Double> progression = new TableColumn<>("Progression");
         progression.setCellValueFactory(cellule -> cellule.getValue().progressionProperty().asObject());
         progression.setCellFactory(ProgressBarTableCell.forTableColumn());
@@ -73,7 +78,7 @@ public class TableTorrents extends TableView<Torrent> {
         vitesse.setCellFactory(colonne -> new CelluleFormatee(v -> v == 0 ? "" : Format.octets(v) + "/s"));
         vitesse.getStyleClass().add("nombre");
 
-        TableColumn<Torrent, Number> restant = new TableColumn<>("Restant");
+        TableColumn<Torrent, Number> restant = new TableColumn<>("Temps restant");
         restant.setCellValueFactory(cellule -> cellule.getValue().restantProperty());
         restant.setCellFactory(colonne -> new CelluleFormatee(Format::duree));
         restant.getStyleClass().add("nombre");
@@ -90,7 +95,7 @@ public class TableTorrents extends TableView<Torrent> {
         actions.setMinWidth(90);
         actions.setMaxWidth(90);
 
-        return List.of(nom, taille, progression, statut, vitesse, restant, pairs, actions);
+        return List.of(nom, taille, aTelecharger, progression, statut, vitesse, restant, pairs, actions);
     }
 
     private ContextMenu creerMenu() {

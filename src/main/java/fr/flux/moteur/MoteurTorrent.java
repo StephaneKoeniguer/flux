@@ -394,6 +394,7 @@ public class MoteurTorrent {
                 id,
                 status.name(),
                 status.totalWanted(),
+                Math.max(0, reste),
                 status.progress(),
                 statut,
                 vitesse,

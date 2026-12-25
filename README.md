@@ -229,7 +229,7 @@ Un aide-mémoire de ce que le projet m'a appris, étape par étape.
 | *JavaFX runtime components are missing* | L'application a été lancée sans Gradle. Utiliser `./gradlew run`. |
 | Plantage avec *SIGBUS* au bout de quelques minutes | Conflit entre les gestionnaires de signaux de la JVM et de libtorrent quand les fichiers sont mappés en mémoire. Corrigé par `setPosixDiskIO()` dans `MoteurTorrent` : ne pas retirer cette ligne. |
 | La liste reste vide alors que le téléchargement avance | L'alerte `STATE_UPDATE` doit être demandée explicitement dans `types()` : jlibtorrent ne l'envoie jamais aux écouteurs « tous types ». |
-| Gradle ne trouve pas `jlibtorrent-linux` (ou un autre moteur natif) | Le nom de l'artefact natif dépend du système. Le forcer avec `./gradlew build -PjlibtorrentNatif=<nom>`, par exemple `jlibtorrent-linux-x86_64`. |
+| Gradle ne trouve pas un moteur natif jlibtorrent (`Could not resolve com.frostwire:jlibtorrent-…`) | Le nom de l'artefact natif dépend du système : `jlibtorrent-macosx-arm64`, `jlibtorrent-macosx-x86_64`, `jlibtorrent-windows`, `jlibtorrent-linux-x86_64`, `jlibtorrent-linux-arm64`. Le forcer au besoin avec `./gradlew build -PjlibtorrentNatif=<nom>`. |
 | `empaqueter.sh` : *Ce JDK ne contient pas JavaFX* | `JAVA_HOME` doit pointer sur un JDK avec JavaFX (Liberica Full, Zulu FX). |
 | macOS : « Flux est endommagé » | La signature a été cassée après coup. Le script re-signe l'application : relancer `empaqueter.sh`, ou faire `codesign --force --deep --sign - /Applications/Flux.app`. |
 
