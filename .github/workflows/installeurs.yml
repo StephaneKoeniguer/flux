@@ -1,0 +1,74 @@
+# Construit les installeurs de Flux pour macOS, Windows et Linux.
+#
+# Se lance :
+#   - à chaque tag de version poussé (git tag v1.0.0 && git push origin v1.0.0) :
+#     les installeurs sont alors joints à une « Release » GitHub ;
+#   - à la main, depuis l'onglet Actions du dépôt (bouton « Run workflow »).
+name: Installeurs
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write   # nécessaire pour créer la release
+
+jobs:
+  installeur:
+    name: ${{ matrix.nom }}
+    strategy:
+      fail-fast: false        # si un système échoue, les autres continuent
+      matrix:
+        include:
+          - nom: macOS (Apple Silicon)
+            os: macos-latest
+            type: dmg
+          - nom: Windows
+            os: windows-latest
+            type: msi
+          - nom: Linux (Debian, Ubuntu)
+            os: ubuntu-latest
+            type: deb
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Un JDK qui contient JavaFX (dossier jmods) : jlink pourra l'intégrer au Java embarqué
+      - name: Java 21 avec JavaFX
+        uses: actions/setup-java@v4
+        with:
+          distribution: liberica
+          java-version: "21"
+          java-package: jdk+fx
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: WiX Toolset (outil de création des .msi)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install wixtoolset --version 3.14.1 -y --no-progress
+          Add-Content $env:GITHUB_PATH "C:\Program Files (x86)\WiX Toolset v3.14\bin"
+
+      - name: Tests
+        shell: bash
+        run: ./gradlew --no-daemon test
+
+      - name: Installeur
+        shell: bash
+        run: ./packaging/empaqueter.sh ${{ matrix.type }}
+
+      - name: Conserver l'installeur
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flux-${{ matrix.type }}
+          path: build/installeurs/*.${{ matrix.type }}
+          if-no-files-found: error
+
+      - name: Joindre à la release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/installeurs/*.${{ matrix.type }}

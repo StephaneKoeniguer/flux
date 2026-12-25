@@ -17,3 +17,9 @@
 .table-view .nombre {
     -fx-alignment: CENTER-RIGHT;
 }
+
+.fenetre:depot {
+    -fx-border-color: -color-accent-emphasis;
+    -fx-border-width: 3;
+    -fx-border-style: dashed;
+}

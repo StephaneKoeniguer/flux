@@ -56,7 +56,7 @@ class CelluleActions extends TableCell<Torrent, Statut> {
         if (statut == Statut.TERMINE) {
             boutonBascule.setGraphic(iconeTermine);
             boutonBascule.setDisable(true);
-        } else if (statut == Statut.PAUSE) {
+        } else if (statut.relancable()) {
             boutonBascule.setGraphic(iconeLecture);
             boutonBascule.setTooltip(bulleLecture);
         } else {
@@ -65,5 +65,4 @@ class CelluleActions extends TableCell<Torrent, Statut> {
         }
         setGraphic(boutons);
     }
-
 }

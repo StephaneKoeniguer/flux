@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Flux
+GenericName=Client BitTorrent
+Comment=Client BitTorrent léger et sans publicité
+Exec=/opt/flux/bin/Flux %U
+Icon=/opt/flux/lib/Flux.png
+Terminal=false
+Type=Application
+Categories=Network;FileTransfer;P2P;
+MimeType=application/x-bittorrent;x-scheme-handler/magnet;
