@@ -2,16 +2,22 @@ package fr.flux.view;
 
 import fr.flux.model.ListeTorrents;
 import fr.flux.util.Format;
+import javafx.animation.PauseTransition;
 import javafx.beans.binding.Bindings;
 import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.util.Duration;
 
 public class BarreEtat extends HBox {
 
-    private final Label message = new Label("Prêt");
+    private static final String REPOS = "Prêt";
+
+    private final Label message = new Label(REPOS);
+    // Un message s'efface tout seul au bout de quelques secondes
+    private final PauseTransition effacement = new PauseTransition(Duration.seconds(8));
 
     public BarreEtat(ListeTorrents liste) {
         super(8);   // appelle le constructeur de HBox : 8 px entre les enfants
@@ -32,9 +38,11 @@ public class BarreEtat extends HBox {
         getChildren().addAll(message, espace, descendant, montant);
         setAlignment(Pos.CENTER_LEFT);
         getStyleClass().add("barre-etat");
+        effacement.setOnFinished(e -> message.setText(REPOS));
     }
 
     public void afficher(String texte) {
         message.setText(texte);
+        effacement.playFromStart();
     }
 }
