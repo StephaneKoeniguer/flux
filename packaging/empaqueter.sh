@@ -79,7 +79,8 @@ case "$(uname -s)" in
     # fichiers .torrent, puis on l'emballe dans un .dmg.
     "$JH/bin/jpackage" --type app-image "${COMMUN[@]}" \
       --icon packaging/icones/flux.icns \
-      --mac-package-identifier fr.flux.app --mac-package-name "$NOM"
+      --mac-package-identifier fr.flux.app --mac-package-name "$NOM" \
+      --java-options "-Xdock:name=$NOM"
 
     PLIST="$SORTIE/$NOM.app/Contents/Info.plist"
     P=/usr/libexec/PlistBuddy

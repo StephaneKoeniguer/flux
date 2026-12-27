@@ -57,12 +57,12 @@ public class TableTorrents extends TableView<Torrent> {
 
         TableColumn<Torrent, Number> taille = new TableColumn<>("Taille");
         taille.setCellValueFactory(cellule -> cellule.getValue().tailleProperty());
-        taille.setCellFactory(colonne -> new CelluleFormatee(v -> v == 0 ? "" : Format.octets(v)));
+        taille.setCellFactory(colonne -> new CelluleFormatee<>(v -> v == 0 ? "" : Format.octets(v)));
         taille.getStyleClass().add("nombre");
 
         TableColumn<Torrent, Number> aTelecharger = new TableColumn<>("À télécharger");
         aTelecharger.setCellValueFactory(cellule -> cellule.getValue().aTelechargerProperty());
-        aTelecharger.setCellFactory(colonne -> new CelluleFormatee(v -> v == 0 ? "" : Format.octets(v)));
+        aTelecharger.setCellFactory(colonne -> new CelluleFormatee<>(v -> v == 0 ? "" : Format.octets(v)));
         aTelecharger.getStyleClass().add("nombre");
 
         TableColumn<Torrent, Double> progression = new TableColumn<>("Progression");
@@ -75,12 +75,12 @@ public class TableTorrents extends TableView<Torrent> {
 
         TableColumn<Torrent, Number> vitesse = new TableColumn<>("Vitesse");
         vitesse.setCellValueFactory(cellule -> cellule.getValue().vitesseProperty());
-        vitesse.setCellFactory(colonne -> new CelluleFormatee(v -> v == 0 ? "" : Format.octets(v) + "/s"));
+        vitesse.setCellFactory(colonne -> new CelluleFormatee<>(v -> v == 0 ? "" : Format.octets(v) + "/s"));
         vitesse.getStyleClass().add("nombre");
 
         TableColumn<Torrent, Number> restant = new TableColumn<>("Temps restant");
         restant.setCellValueFactory(cellule -> cellule.getValue().restantProperty());
-        restant.setCellFactory(colonne -> new CelluleFormatee(Format::duree));
+        restant.setCellFactory(colonne -> new CelluleFormatee<>(Format::duree));
         restant.getStyleClass().add("nombre");
 
         TableColumn<Torrent, Number> pairs = new TableColumn<>("Pairs");

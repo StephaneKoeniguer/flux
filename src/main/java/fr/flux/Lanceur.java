@@ -26,6 +26,10 @@ public final class Lanceur {
     private Lanceur() { }
 
     public static void main(String[] args) {
+        // Sur macOS, AWT nomme l'application d'après la classe principale (« Lanceur ») dans
+        // la barre des menus : « Quitter Lanceur ». On lui donne son vrai nom, AVANT tout appel à AWT.
+        System.setProperty("apple.awt.application.name", "Flux");
+
         List<String> arguments = List.of(args);
 
         InstanceUnique instance = new InstanceUnique(Dossiers.donnees());
