@@ -2,6 +2,10 @@ package fr.flux.moteur;
 
 import com.frostwire.jlibtorrent.AddTorrentParams;
 import com.frostwire.jlibtorrent.AlertListener;
+import com.frostwire.jlibtorrent.AnnounceEntry;
+import com.frostwire.jlibtorrent.FileStorage;
+import com.frostwire.jlibtorrent.PeerInfo;
+import com.frostwire.jlibtorrent.Priority;
 import com.frostwire.jlibtorrent.SessionHandle;
 import com.frostwire.jlibtorrent.SessionManager;
 import com.frostwire.jlibtorrent.SessionParams;
@@ -32,6 +36,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
@@ -232,6 +237,101 @@ public class MoteurTorrent {
             session.remove(handle, SessionHandle.DELETE_FILES);
         } else {
             session.remove(handle);
+        }
+    }
+
+    // ------------------------------------------------------------------ détails et fichiers
+
+    /**
+     * Les détails d'un torrent : fichiers, pairs, trackers…
+     * <p>
+     * Interroge libtorrent de façon synchrone (quelques millisecondes, parfois plus) :
+     * à appeler depuis un thread de travail, jamais depuis le thread JavaFX.
+     *
+     * @return vide si le torrent n'existe plus
+     */
+    public Optional<DetailsTorrent> details(String id) {
+        TorrentHandle handle = trouver(id);
+        if (handle == null) {
+            return Optional.empty();
+        }
+        TorrentStatus status = handle.status();
+
+        List<DetailsTorrent.Fichier> fichiers = new ArrayList<>();
+        String commentaire = "";
+        String createur = "";
+        long creeLe = 0;
+        TorrentInfo infos = handle.torrentFile();   // null tant que les infos d'un magnet manquent
+        if (infos != null && infos.isValid()) {
+            FileStorage stockage = infos.files();
+            long[] recus = handle.fileProgress();
+            Priority[] priorites = handle.filePriorities();
+            // Dans un torrent à plusieurs fichiers, tous les chemins commencent par le nom du
+            // torrent (le dossier racine) : on le retire pour un affichage plus lisible.
+            String racine = infos.name();
+            for (int i = 0; i < stockage.numFiles(); i++) {
+                String chemin = stockage.filePath(i);
+                if (stockage.numFiles() > 1 && chemin.length() > racine.length() && chemin.startsWith(racine)) {
+                    chemin = chemin.substring(racine.length() + 1);
+                }
+                fichiers.add(new DetailsTorrent.Fichier(
+                        i,
+                        chemin,
+                        stockage.fileSize(i),
+                        i < recus.length ? recus[i] : 0,
+                        i >= priorites.length || priorites[i] != Priority.IGNORE));
+            }
+            commentaire = infos.comment();
+            createur = infos.creator();
+            creeLe = infos.creationDate();
+        }
+
+        List<DetailsTorrent.Pair> pairs = new ArrayList<>();
+        for (PeerInfo pair : handle.peerInfo()) {
+            pairs.add(new DetailsTorrent.Pair(pair.ip(), pair.client(), pair.progress(), pair.downSpeed(), pair.upSpeed()));
+        }
+
+        List<String> trackers = new ArrayList<>();
+        for (AnnounceEntry tracker : handle.trackers()) {
+            trackers.add(tracker.url());
+        }
+
+        return Optional.of(new DetailsTorrent(
+                id,
+                status.name(),
+                handle.savePath(),
+                status.totalWanted(),
+                status.allTimeDownload(),
+                status.allTimeUpload(),
+                status.addedTime(),
+                status.completedTime(),
+                commentaire == null ? "" : commentaire,
+                createur == null ? "" : createur,
+                creeLe,
+                List.copyOf(fichiers),
+                List.copyOf(pairs),
+                List.copyOf(trackers)));
+    }
+
+    /** Inclut ou exclut un fichier du téléchargement. Un fichier exclu n'est pas téléchargé. */
+    public void choisirFichier(String id, int index, boolean telecharger) {
+        TorrentHandle handle = trouver(id);
+        if (handle != null) {
+            handle.filePriority(index, telecharger ? Priority.NORMAL : Priority.IGNORE);
+            handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT);   // le choix survit au redémarrage
+        }
+    }
+
+    /** Inclut ou exclut tous les fichiers d'un coup. */
+    public void choisirTousLesFichiers(String id, boolean telecharger) {
+        TorrentHandle handle = trouver(id);
+        if (handle == null) {
+            return;
+        }
+        TorrentInfo infos = handle.torrentFile();
+        if (infos != null && infos.isValid()) {
+            handle.prioritizeFiles(Priority.array(telecharger ? Priority.NORMAL : Priority.IGNORE, infos.numFiles()));
+            handle.saveResumeData(TorrentHandle.SAVE_INFO_DICT);
         }
     }
 

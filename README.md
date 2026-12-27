@@ -8,7 +8,9 @@ Un client BitTorrent de bureau, léger et sans publicité, écrit en Java avec J
 
 - **Ajouter un torrent** : coller un lien magnet, ouvrir un ou plusieurs fichiers `.torrent`, ou les glisser dans la fenêtre (un lien magnet glissé depuis le navigateur marche aussi).
 - **Liens magnet du navigateur** : un clic sur un lien magnet, ou un double-clic sur un `.torrent`, l'envoie directement à Flux, même s'il est déjà ouvert.
-- **Suivi en direct** : progression, vitesse, temps restant, nombre de pairs, débit total.
+- **Suivi en direct** : progression, poids et temps restants, vitesse, nombre de pairs, débit total.
+- **Panneau de détails** sous la liste : infos générales (reçu, envoyé, ratio, dates), fichiers, pairs connectés, trackers.
+- **Choix des fichiers** : dans l'onglet Fichiers, décocher un fichier évite de le télécharger. Le choix est conservé au redémarrage.
 - **Actions** : pause, reprise, suppression (avec ou sans les fichiers), affichage dans le Finder ou l'Explorateur. Par les boutons de chaque ligne, le clic droit ou la touche Supprimer.
 - **Reprise automatique** : à la fermeture, l'état de chaque torrent est sauvegardé. Au lancement suivant, tout repart là où ça s'était arrêté, y compris les torrents en pause.
 - **File d'attente** : seuls N torrents téléchargent en même temps, les autres attendent leur tour.
@@ -86,6 +88,7 @@ fr.flux
 │   ├── MoteurTorrent        session, alertes, actions, sauvegarde et reprise
 │   ├── Reprises             fichiers .resume sur le disque
 │   ├── EtatTorrent          photo immuable d'un torrent, transmise à l'interface
+│   ├── DetailsTorrent       photo détaillée (fichiers, pairs, trackers) pour le panneau de détails
 │   └── Statut
 ├── model/                   le modèle JavaFX (properties)
 │   ├── Torrent
@@ -93,6 +96,7 @@ fr.flux
 ├── view/                    l'interface
 │   ├── MainView             assemble la fenêtre, glisser-déposer
 │   ├── BarreAjout, BarreEtat, TableTorrents
+│   ├── PanneauDetails       onglets Général, Fichiers, Pairs, Trackers (LigneFichier)
 │   ├── CelluleActions, CelluleFormatee
 │   └── DialogueSuppression, DialogueReglages
 ├── reglages/                Reglages (record) et FichierReglages
@@ -173,7 +177,7 @@ Les icônes sont générées par `packaging/icones/generer.py` (Python, avec `ca
 - [x] **8. L'intégration système** : liens magnet, instance unique, barre des menus
 - [x] **9. Le packaging** : jlink, jpackage, GitHub Actions
 
-Idées pour la suite : choisir les fichiers à télécharger dans un torrent, limiter la vitesse par torrent, signer l'application macOS, un build pour les Mac Intel.
+Idées pour la suite : limiter la vitesse par torrent, signer l'application macOS, un build pour les Mac Intel.
 
 ## Notions abordées
 

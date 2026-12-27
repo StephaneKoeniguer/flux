@@ -4,6 +4,8 @@ import fr.flux.model.ListeTorrents;
 import fr.flux.moteur.MoteurTorrent;
 import javafx.application.Platform;
 import javafx.css.PseudoClass;
+import javafx.geometry.Orientation;
+import javafx.scene.control.SplitPane;
 import javafx.scene.input.DragEvent;
 import javafx.scene.input.Dragboard;
 import javafx.scene.input.TransferMode;
@@ -28,7 +30,16 @@ public class MainView extends BorderPane {
         barreAjout = new BarreAjout(moteur, barreEtat::afficher, ouvrirReglages);
 
         setTop(barreAjout);
-        setCenter(new TableTorrents(liste, moteur, barreEtat::afficher));
+        // La liste en haut, les détails du torrent sélectionné en bas, séparés par une barre déplaçable
+        TableTorrents table = new TableTorrents(liste, moteur, barreEtat::afficher);
+        PanneauDetails details = new PanneauDetails(moteur);
+        table.getSelectionModel().selectedItemProperty().addListener((obs, avant, selection) -> details.afficher(selection));
+
+        SplitPane centre = new SplitPane(table, details);
+        centre.setOrientation(Orientation.VERTICAL);
+        centre.setDividerPositions(0.6);
+        SplitPane.setResizableWithParent(details, false);   // agrandir la fenêtre agrandit la liste, pas le panneau
+        setCenter(centre);
         setBottom(barreEtat);
         getStyleClass().add("fenetre");
 
